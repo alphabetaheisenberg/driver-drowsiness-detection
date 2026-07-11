@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DrowseGuard — Driver Drowsiness Detection</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #080c12;
+      --surface: #0e1420;
+      --surface2: #141b28;
+      --border: rgba(255,255,255,0.06);
+      --accent: #00e5a0;
+      --accent2: #0099ff;
+      --danger: #ff3a3a;
+      --warn: #ffaa00;
+      --text: #e8edf5;
+      --muted: #6b7a96;
+      --glow: 0 0 30px rgba(0,229,160,0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      position: relative; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 40px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8,12,18,0.8);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo-text {
+      font-size: 1.3rem; font-weight: 800; letter-spacing: -0.5px;
+    }
+    .logo-text span { color: var(--accent); }
+
+    .header-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 4px 12px;
+      border: 1px solid var(--accent);
+      border-radius: 20px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      animation: pulse-border 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,229,160,0); }
+      50% { box-shadow: 0 0 8px 2px rgba(0,229,160,0.2); }
+    }
+
+    .main {
+      position: relative; z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      grid-template-rows: auto auto;
+      gap: 20px;
+      padding: 28px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .camera-panel {
+      grid-row: 1 / 3;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .live-dot {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; color: var(--accent);
+    }
+    .live-dot::before {
+      content: '';
+      width: 7px; height: 7px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: blink-dot 1.2s ease-in-out infinite;
+    }
+    @keyframes blink-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    .video-wrapper {
+      position: relative;
+      background: #000;
+    }
+    .video-wrapper img {
+      width: 100%;
+      display: block;
+      min-height: 400px;
+      object-fit: cover;
+    }
+
+    .corner {
+      position: absolute;
+      width: 20px; height: 20px;
+      border-color: var(--accent);
+      border-style: solid;
+      opacity: 0.6;
+    }
+    .corner.tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+    .corner.tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+    .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+    .corner.br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+    .video-status-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(8,12,18,0.9));
+      padding: 20px 16px 12px;
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    .status-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+    .status-chip.awake {
+      background: rgba(0,229,160,0.15);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+    .status-chip.drowsy {
+      background: rgba(255,58,58,0.2);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      animation: danger-pulse 0.5s ease-in-out infinite;
+    }
+    .status-chip.noface {
+      background: rgba(107,122,150,0.15);
+      border: 1px solid var(--muted);
+      color: var(--muted);
+    }
+    @keyframes danger-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255,58,58,0); }
+      50% { box-shadow: 0 0 10px 3px rgba(255,58,58,0.3); }
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .stat-card:hover {
+      border-color: rgba(0,229,160,0.2);
+      box-shadow: var(--glow);
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1;
+    }
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.danger { color: var(--danger); }
+    .stat-value.warn { color: var(--warn); }
+
+    .stat-sub {
+      font-size: 0.65rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ear-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .gauge-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--surface2);
+      border-radius: 4px;
+      margin: 12px 0 6px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .gauge-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.2s ease, background 0.3s;
+    }
+
+    .gauge-threshold-line {
+      position: absolute;
+      top: -4px;
+      width: 2px;
+      height: 16px;
+      background: var(--warn);
+      border-radius: 1px;
+      left: 50%;
+    }
+
+    .gauge-labels {
+      display: flex; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+    }
+
+    .alerts-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .alerts-list {
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 10px;
+    }
+    .alerts-list::-webkit-scrollbar { width: 4px; }
+    .alerts-list::-webkit-scrollbar-track { background: transparent; }
+    .alerts-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .alert-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+      background: var(--surface2);
+      animation: slide-in 0.3s ease;
+    }
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .alert-dot {
+      width: 6px; height: 6px; flex-shrink: 0;
+      border-radius: 50%;
+      margin-top: 5px;
+    }
+    .alert-dot.red { background: var(--danger); }
+    .alert-dot.green { background: var(--accent); }
+
+    .alert-text {
+      font-size: 0.72rem;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .alert-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+    }
+
+    .upload-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .tab-bar {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: all 0.2s;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-content { display: none; padding: 20px; }
+    .tab-content.active { display: block; }
+
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(0,229,160,0.04);
+    }
+    .drop-icon { font-size: 2rem; margin-bottom: 8px; }
+    .drop-text { font-size: 0.8rem; color: var(--muted); }
+    .drop-text strong { color: var(--accent); }
+
+    #upload-result {
+      margin-top: 16px;
+      display: none;
+    }
+    #upload-result img {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .upload-status-badge {
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+    .btn-accent {
+      background: var(--accent);
+      color: #080c12;
+    }
+    .btn-accent:hover {
+      background: #00ffb3;
+      box-shadow: 0 0 20px rgba(0,229,160,0.3);
+    }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    #alert-banner {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      background: var(--danger);
+      color: white;
+      text-align: center;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      animation: shake 0.4s ease;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 20px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; padding: 16px; }
+      .camera-panel { grid-row: auto; }
+      header { padding: 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="alert-banner">⚠ DROWSINESS DETECTED — PLEASE PULL OVER AND REST ⚠</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">👁</div>
+    <div class="logo-text">Drowse<span>Guard</span></div>
+  </div>
+  <div style="display:flex; align-items:center; gap:16px;">
+    <div class="timer-display">
+      <span>⏱</span>
+      <span id="session-timer">00:00</span>
+    </div>
+    <div class="header-badge">LIVE MONITORING</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="camera-panel">
+    <div class="panel-header">
+      <span class="panel-title">Live Feed</span>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-ghost" onclick="resetSession()">↺ Reset</button>
+        <div class="live-dot">LIVE</div>
+      </div>
+    </div>
+    <div class="video-wrapper" id="video-wrapper">
+      <img src="/video_feed" alt="Live Camera Feed" id="video-feed"/>
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <div class="video-status-bar">
+        <div class="status-chip awake" id="status-chip">● AWAKE</div>
+        <div style="font-size:0.7rem; color:var(--muted); font-family:'JetBrains Mono',monospace;">
+          EAR: <span id="ear-val">0.000</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="stats-grid" style="margin-bottom:16px;">
+      <div class="stat-card">
+        <div class="stat-label">Blinks</div>
+        <div class="stat-value accent" id="stat-blinks">0</div>
+        <div class="stat-sub">detected this session</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Alerts</div>
+        <div class="stat-value danger" id="stat-alerts">0</div>
+        <div class="stat-sub">drowsy events</div>
+      </div>
+      <div class="stat-card" style="grid-column: 1/-1;">
+        <div class="stat-label">Eye Aspect Ratio (EAR)</div>
+        <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
+          <div class="stat-value" id="stat-ear" style="font-size:1.4rem;">0.000</div>
+          <div style="flex:1;">
+            <div class="gauge-bar-bg">
+              <div class="gauge-bar-fill" id="ear-bar" style="width:50%; background:var(--accent);"></div>
+              <div class="gauge-threshold-line"></div>
+            </div>
+            <div class="gauge-labels">
+              <span>0.0 Closed</span>
+              <span style="color:var(--warn);">0.25 threshold</span>
+              <span>0.5 Open</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alerts-panel" style="margin-bottom:16px;">
+      <div class="panel-header">
+        <span class="panel-title">Event Log</span>
+        <button class="btn btn-ghost" onclick="clearLog()" style="font-size:0.65rem; padding:4px 10px;">Clear</button>
+      </div>
+      <div class="alerts-list" id="alerts-list">
+        <div class="alert-item">
+          <div class="alert-dot green"></div>
+          <div>
+            <div class="alert-text">Session started — monitoring active</div>
+            <div class="alert-time" id="start-time"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="upload-panel">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('live', this)">Live Camera</button>
+        <button class="tab-btn" onclick="switchTab('upload', this)">Test Image</button>
+      </div>
+      <div id="tab-live" class="tab-content active">
+        <p style="font-size:0.75rem; color:var(--muted); line-height:1.6;">
+          Webcam feed is active. The system continuously monitors your eye aspect ratio (EAR) and flags drowsiness when eyes remain closed for <strong style="color:var(--text);">20+ consecutive frames</strong>.
+        </p>
+        <div style="margin-top:14px; padding:12px; background:var(--surface2); border-radius:8px; border-left:2px solid var(--accent);">
+          <div style="font-size:0.68rem; color:var(--muted); font-family:'JetBrains Mono',monospace; line-height:1.8;">
+            EAR threshold: <span style="color:var(--warn);">0.25</span><br/>
+            Alert frames: <span style="color:var(--accent);">20</span><br/>
+            Landmarks tracked: <span style="color:var(--accent);">12</span> (6 per eye)
+          </div>
+        </div>
+      </div>
+      <div id="tab-upload" class="tab-content">
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+          <div class="drop-icon">🖼</div>
+          <div class="drop-text"><strong>Click or drag</strong> an image here<br/>to test detection on a photo</div>
+        </div>
+        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleUpload(this)"/>
+        <div id="upload-result">
+          <img id="upload-img" src="" alt="Result"/>
+          <div class="upload-status-badge" id="upload-status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  DrowseGuard v1.0 · Driver Drowsiness Detection System · Built with MediaPipe + Flask + OpenCV
+</footer>
+
+<script>
+  let lastAlertCount = 0;
+  let lastStatus = 'Awake';
+  const alertsList = document.getElementById('alerts-list');
+
+  document.getElementById('start-time').textContent = new Date().toLocaleTimeString();
+
+  function addLog(text, type) {
+    const item = document.createElement('div');
+    item.className = 'alert-item';
+    item.innerHTML = `
+      <div class="alert-dot ${type === 'danger' ? 'red' : 'green'}"></div>
+      <div>
+        <div class="alert-text">${text}</div>
+        <div class="alert-time">${new Date().toLocaleTimeString()}</div>
+      </div>`;
+    alertsList.prepend(item);
+    while (alertsList.children.length > 20) alertsList.lastChild.remove();
+  }
+
+  function updateStats() {
+    fetch('/stats')
+      .then(r => r.json())
+      .then(d => {
+        document.getElementById('session-timer').textContent = d.session_time;
+
+        document.getElementById('ear-val').textContent = d.ear;
+        document.getElementById('stat-ear').textContent = d.ear;
+        const earPct = Math.min((d.ear / 0.5) * 100, 100);
+        const earBar = document.getElementById('ear-bar');
+        earBar.style.width = earPct + '%';
+        earBar.style.background = d.ear < 0.25 ? 'var(--danger)' : d.ear < 0.30 ? 'var(--warn)' : 'var(--accent)';
+
+        document.getElementById('stat-blinks').textContent = d.blinks;
+        document.getElementById('stat-alerts').textContent = d.alerts;
+
+        const chip = document.getElementById('status-chip');
+        chip.textContent = '● ' + d.status.toUpperCase();
+        chip.className = 'status-chip ' + (d.status === 'DROWSY' ? 'drowsy' : d.status === 'No Face' ? 'noface' : 'awake');
+
+        const banner = document.getElementById('alert-banner');
+        if (d.status === 'DROWSY') {
+          banner.style.display = 'block';
+        } else {
+          banner.style.display = 'none';
+        }
+
+        if (d.status !== lastStatus) {
+          if (d.status === 'DROWSY') {
+            addLog('⚠ Drowsiness detected — eyes closing', 'danger');
+          } else if (lastStatus === 'DROWSY' && d.status === 'Awake') {
+            addLog('✓ Driver alert again', 'ok');
+          }
+          lastStatus = d.status;
+        }
+
+        if (d.alerts > lastAlertCount) {
+          lastAlertCount = d.alerts;
+        }
+      });
+  }
+
+  setInterval(updateStats, 400);
+
+  function resetSession() {
+    fetch('/reset', { method: 'POST' })
+      .then(() => {
+        lastAlertCount = 0;
+        lastStatus = 'Awake';
+        addLog('Session reset', 'ok');
+      });
+  }
+
+  function clearLog() {
+    alertsList.innerHTML = '';
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+
+  const dropZone = document.getElementById('drop-zone');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) processFile(file);
+  });
+
+  function handleUpload(input) {
+    if (input.files[0]) processFile(input.files[0]);
+  }
+
+  function processFile(file) {
+    const formData = new FormData();
+    formData.append('image', file);
+    fetch('/upload', { method: 'POST', body: formData })
+      .then(r => r.json())
+      .then(d => {
+        const result = document.getElementById('upload-result');
+        result.style.display = 'block';
+        document.getElementById('upload-img').src = d.image;
+        const badge = document.getElementById('upload-status');
+        const isOk = d.status === 'Awake';
+        badge.textContent = `Status: ${d.status}  |  EAR: ${d.ear}`;
+        badge.style.background = isOk ? 'rgba(0,229,160,0.1)' : 'rgba(255,58,58,0.1)';
+        badge.style.border = `1px solid ${isOk ? 'var(--accent)' : 'var(--danger)'}`;
+        badge.style.color = isOk ? 'var(--accent)' : 'var(--danger)';
+        badge.style.borderRadius = '8px';
+        badge.style.fontFamily = "'JetBrains Mono', monospace";
+        badge.style.fontSize = '0.72rem';
+        badge.style.padding = '8px 14px';
+        badge.style.marginTop = '10px';
+      });
+  }
+</script>
+</body>
+</html>
