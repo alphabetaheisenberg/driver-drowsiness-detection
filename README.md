@@ -6,7 +6,7 @@
 ![Flask](https://img.shields.io/badge/Flask-3.x-lightgrey?style=flat-square)
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.8%2B-green?style=flat-square)
 ![MediaPipe](https://img.shields.io/badge/MediaPipe-0.10.14-orange?style=flat-square)
-![Tests](https://img.shields.io/badge/unit%20tests-36%20passing-brightgreen?style=flat-square)
+![Tests](https://img.shields.io/badge/unit%20tests-37%20passing-brightgreen?style=flat-square)
 
 ---
 
