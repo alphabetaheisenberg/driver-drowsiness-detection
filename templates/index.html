@@ -31,6 +31,7 @@
       overflow-x: hidden;
     }
 
+    /* Animated background grid */
     body::before {
       content: '';
       position: fixed;
@@ -43,6 +44,7 @@
       z-index: 0;
     }
 
+    /* Radial glow top-left */
     body::after {
       content: '';
       position: fixed;
@@ -53,6 +55,7 @@
       z-index: 0;
     }
 
+    /* ── HEADER ── */
     header {
       position: relative; z-index: 10;
       display: flex; align-items: center; justify-content: space-between;
@@ -93,6 +96,7 @@
       50% { box-shadow: 0 0 8px 2px rgba(0,229,160,0.2); }
     }
 
+    /* ── LAYOUT ── */
     .main {
       position: relative; z-index: 1;
       display: grid;
@@ -104,6 +108,7 @@
       margin: 0 auto;
     }
 
+    /* ── CAMERA PANEL ── */
     .camera-panel {
       grid-row: 1 / 3;
       background: var(--surface);
@@ -153,6 +158,7 @@
       object-fit: cover;
     }
 
+    /* Corner decorations on video */
     .corner {
       position: absolute;
       width: 20px; height: 20px;
@@ -165,6 +171,7 @@
     .corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
     .corner.br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
 
+    /* Status overlay at bottom of video */
     .video-status-bar {
       position: absolute;
       bottom: 0; left: 0; right: 0;
@@ -202,6 +209,7 @@
       50% { box-shadow: 0 0 10px 3px rgba(255,58,58,0.3); }
     }
 
+    /* ── STATS CARDS ── */
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -247,6 +255,7 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
+    /* ── EAR GAUGE ── */
     .ear-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -277,7 +286,7 @@
       height: 16px;
       background: var(--warn);
       border-radius: 1px;
-      left: 50%;
+      left: 50%; /* ~0.25 / 0.60 */
     }
 
     .gauge-labels {
@@ -287,6 +296,7 @@
       color: var(--muted);
     }
 
+    /* ── ALERTS PANEL ── */
     .alerts-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -335,6 +345,7 @@
       color: var(--muted);
     }
 
+    /* ── UPLOAD MODE ── */
     .upload-panel {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -403,6 +414,7 @@
       text-align: center;
     }
 
+    /* ── BUTTONS ── */
     .btn {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 8px 18px;
@@ -433,6 +445,7 @@
       color: var(--accent);
     }
 
+    /* ── ALERT BANNER ── */
     #alert-banner {
       display: none;
       position: fixed;
@@ -453,6 +466,7 @@
       75% { transform: translateX(6px); }
     }
 
+    /* ── SESSION TIMER ── */
     .timer-display {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.8rem;
@@ -460,6 +474,7 @@
       display: flex; align-items: center; gap: 6px;
     }
 
+    /* ── FOOTER ── */
     footer {
       position: relative; z-index: 1;
       text-align: center;
@@ -470,6 +485,7 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
+    /* Scrollbar */
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
@@ -479,23 +495,62 @@
       .camera-panel { grid-row: auto; }
       header { padding: 16px 20px; }
     }
+  
+    /* ---------- v2 additions ---------- */
+    .status-chip.warning {
+      background: rgba(255,170,0,0.15);
+      border: 1px solid var(--warn);
+      color: var(--warn);
+    }
+    .status-chip.calibrating {
+      background: rgba(0,153,255,0.15);
+      border: 1px solid var(--accent2);
+      color: var(--accent2);
+    }
+    .alert-dot.amber { background: var(--warn); }
+    .alert-dot.blue { background: var(--accent2); }
+    .stat-value.small { font-size: 1.35rem; }
+    .stat-value.accent2 { color: var(--accent2); }
+
+    .risk-card { grid-column: 1 / -1; }
+    .risk-top { display:flex; align-items:baseline; justify-content:space-between; }
+    .risk-label {
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+    .risk-track { height: 10px; background: var(--surface2); border-radius: 5px; margin: 10px 0 8px; overflow: hidden; }
+    .risk-fill { height: 100%; width: 0%; border-radius: 5px; transition: width 0.25s ease, background 0.3s; background: var(--accent); }
+    .risk-reasons { font-size: 0.7rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; line-height: 1.5; min-height: 1.05rem; }
+
+    #notice {
+      display: none; margin: 12px 16px 0; padding: 8px 12px; border-radius: 8px;
+      font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; line-height: 1.5;
+      background: rgba(255,170,0,0.08); border: 1px solid rgba(255,170,0,0.35); color: var(--warn);
+    }
+    #notice.error { background: rgba(255,58,58,0.1); border-color: rgba(255,58,58,0.4); color: var(--danger); }
+
+    .btn-sm { font-size: 0.65rem; padding: 6px 12px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .sound-on { border-color: var(--accent) !important; color: var(--accent) !important; }
+    .upload-notes { margin-top: 8px; font-size: 0.66rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; line-height: 1.6; }
+    .header-right { display:flex; align-items:center; gap:14px; }
+    .header-badge.offline { border-color: var(--danger); color: var(--danger); animation: none; }
   </style>
 </head>
 <body>
 
-<div id="alert-banner">⚠ DROWSINESS DETECTED — PLEASE PULL OVER AND REST ⚠</div>
+<div id="alert-banner" role="alert"></div>
 
 <header>
   <div class="logo">
-    <div class="logo-icon">👁</div>
+    <div class="logo-icon">&#128065;</div>
     <div class="logo-text">Drowse<span>Guard</span></div>
   </div>
-  <div style="display:flex; align-items:center; gap:16px;">
-    <div class="timer-display">
-      <span>⏱</span>
-      <span id="session-timer">00:00</span>
-    </div>
-    <div class="header-badge">LIVE MONITORING</div>
+  <div class="header-right">
+    <div class="timer-display"><span>&#9201;</span><span id="session-timer">00:00</span></div>
+    <div class="timer-display" title="Processing speed"><span id="fps-val">--</span> FPS</div>
+    <button class="btn btn-ghost btn-sm" id="sound-btn">&#128263; Sound off</button>
+    <div class="header-badge" id="conn-badge">LIVE MONITORING</div>
   </div>
 </header>
 
@@ -505,18 +560,20 @@
     <div class="panel-header">
       <span class="panel-title">Live Feed</span>
       <div style="display:flex; gap:8px; align-items:center;">
-        <button class="btn btn-ghost" onclick="resetSession()">↺ Reset</button>
+        <button class="btn btn-ghost btn-sm" id="calibrate-btn">&#9737; Recalibrate</button>
+        <button class="btn btn-ghost btn-sm" id="reset-btn">&#8634; Reset</button>
         <div class="live-dot">LIVE</div>
       </div>
     </div>
-    <div class="video-wrapper" id="video-wrapper">
+    <div id="notice"></div>
+    <div class="video-wrapper" id="video-wrapper" style="margin-top:12px;">
       <img src="/video_feed" alt="Live Camera Feed" id="video-feed"/>
       <div class="corner tl"></div>
       <div class="corner tr"></div>
       <div class="corner bl"></div>
       <div class="corner br"></div>
       <div class="video-status-bar">
-        <div class="status-chip awake" id="status-chip">● AWAKE</div>
+        <div class="status-chip noface" id="status-chip">&#9679; STARTING</div>
         <div style="font-size:0.7rem; color:var(--muted); font-family:'JetBrains Mono',monospace;">
           EAR: <span id="ear-val">0.000</span>
         </div>
@@ -526,16 +583,37 @@
 
   <div>
     <div class="stats-grid" style="margin-bottom:16px;">
+
+      <div class="stat-card risk-card">
+        <div class="risk-top">
+          <div class="stat-label" style="margin-bottom:0;">Driver Risk</div>
+          <div class="risk-label" id="risk-label">--</div>
+        </div>
+        <div class="risk-track"><div class="risk-fill" id="risk-fill"></div></div>
+        <div class="risk-reasons" id="risk-reasons">Waiting for camera...</div>
+      </div>
+
       <div class="stat-card">
         <div class="stat-label">Blinks</div>
         <div class="stat-value accent" id="stat-blinks">0</div>
-        <div class="stat-sub">detected this session</div>
+        <div class="stat-sub"><span id="stat-blink-rate">0</span> / min</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Alerts</div>
         <div class="stat-value danger" id="stat-alerts">0</div>
-        <div class="stat-sub">drowsy events</div>
+        <div class="stat-sub">critical events</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-label">PERCLOS</div>
+        <div class="stat-value accent2" id="stat-perclos">0%</div>
+        <div class="stat-sub" id="perclos-sub">last 60 s</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Yawns</div>
+        <div class="stat-value warn" id="stat-yawns">0</div>
+        <div class="stat-sub">MAR <span id="stat-mar">0.00</span></div>
+      </div>
+
       <div class="stat-card" style="grid-column: 1/-1;">
         <div class="stat-label">Eye Aspect Ratio (EAR)</div>
         <div style="display:flex; align-items:center; gap:12px; margin-top:4px;">
@@ -543,60 +621,66 @@
           <div style="flex:1;">
             <div class="gauge-bar-bg">
               <div class="gauge-bar-fill" id="ear-bar" style="width:50%; background:var(--accent);"></div>
-              <div class="gauge-threshold-line"></div>
+              <div class="gauge-threshold-line" id="ear-thr-line"></div>
             </div>
             <div class="gauge-labels">
               <span>0.0 Closed</span>
-              <span style="color:var(--warn);">0.25 threshold</span>
+              <span style="color:var(--warn);" id="thr-label">0.25 threshold</span>
               <span>0.5 Open</span>
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Head Pitch</div>
+        <div class="stat-value small" id="stat-pitch">0&deg;</div>
+        <div class="stat-sub">+ = looking down</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Head Yaw</div>
+        <div class="stat-value small" id="stat-yaw">0&deg;</div>
+        <div class="stat-sub">+ = turned right</div>
       </div>
     </div>
 
     <div class="alerts-panel" style="margin-bottom:16px;">
       <div class="panel-header">
         <span class="panel-title">Event Log</span>
-        <button class="btn btn-ghost" onclick="clearLog()" style="font-size:0.65rem; padding:4px 10px;">Clear</button>
+        <button class="btn btn-ghost btn-sm" id="clear-btn">Clear</button>
       </div>
-      <div class="alerts-list" id="alerts-list">
-        <div class="alert-item">
-          <div class="alert-dot green"></div>
-          <div>
-            <div class="alert-text">Session started — monitoring active</div>
-            <div class="alert-time" id="start-time"></div>
-          </div>
-        </div>
-      </div>
+      <div class="alerts-list" id="alerts-list"></div>
     </div>
 
     <div class="upload-panel">
       <div class="tab-bar">
-        <button class="tab-btn active" onclick="switchTab('live', this)">Live Camera</button>
-        <button class="tab-btn" onclick="switchTab('upload', this)">Test Image</button>
+        <button class="tab-btn active" data-tab="live">Live Camera</button>
+        <button class="tab-btn" data-tab="upload">Test Image</button>
       </div>
       <div id="tab-live" class="tab-content active">
         <p style="font-size:0.75rem; color:var(--muted); line-height:1.6;">
-          Webcam feed is active. The system continuously monitors your eye aspect ratio (EAR) and flags drowsiness when eyes remain closed for <strong style="color:var(--text);">20+ consecutive frames</strong>.
+          The system fuses <strong style="color:var(--text);">eye closure time, PERCLOS, yawns, head pose and face visibility</strong>
+          into one risk level. It calibrates to <em>you</em> in the first seconds &mdash; look straight ahead with eyes open.
         </p>
         <div style="margin-top:14px; padding:12px; background:var(--surface2); border-radius:8px; border-left:2px solid var(--accent);">
           <div style="font-size:0.68rem; color:var(--muted); font-family:'JetBrains Mono',monospace; line-height:1.8;">
-            EAR threshold: <span style="color:var(--warn);">0.25</span><br/>
-            Alert frames: <span style="color:var(--accent);">20</span><br/>
-            Landmarks tracked: <span style="color:var(--accent);">12</span> (6 per eye)
+            EAR threshold: <span style="color:var(--warn);" id="info-thr">0.25</span> <span id="info-cal"></span><br/>
+            Critical eye closure: <span style="color:var(--accent);">&ge; 0.8 s</span><br/>
+            Head away: <span style="color:var(--accent);">&ge; 1.5 s</span> &middot; Face lost: <span style="color:var(--accent);">&ge; 5 s</span><br/>
+            Detector: <span style="color:var(--accent);" id="info-backend">--</span>
           </div>
         </div>
       </div>
       <div id="tab-upload" class="tab-content">
-        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
-          <div class="drop-icon">🖼</div>
+        <div class="drop-zone" id="drop-zone">
+          <div class="drop-icon">&#128444;</div>
           <div class="drop-text"><strong>Click or drag</strong> an image here<br/>to test detection on a photo</div>
         </div>
-        <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleUpload(this)"/>
+        <input type="file" id="file-input" accept="image/*" style="display:none"/>
         <div id="upload-result">
           <img id="upload-img" src="" alt="Result"/>
           <div class="upload-status-badge" id="upload-status"></div>
+          <div class="upload-notes" id="upload-notes"></div>
         </div>
       </div>
     </div>
@@ -605,128 +689,198 @@
 </div>
 
 <footer>
-  DrowseGuard v1.0 · Driver Drowsiness Detection System · Built with MediaPipe + Flask + OpenCV
+  DrowseGuard v2.0 &middot; Driver Drowsiness Detection System &middot; Built with MediaPipe + Flask + OpenCV
 </footer>
 
 <script>
-  let lastAlertCount = 0;
-  let lastStatus = 'Awake';
-  const alertsList = document.getElementById('alerts-list');
+  const $ = id => document.getElementById(id);
+  const STATUS_CLASS = { 'Awake': 'awake', 'Warning': 'warning', 'DROWSY': 'drowsy',
+                         'Distracted': 'drowsy', 'No Face': 'noface', 'Calibrating': 'calibrating',
+                         'Starting': 'noface' };
+  const BANNER_TEXT = {
+    'DROWSY': '\u26A0 DROWSINESS DETECTED \u2014 PLEASE PULL OVER AND REST \u26A0',
+    'Distracted': '\u26A0 EYES ON THE ROAD \u2014 HEAD POSITION ALERT \u26A0',
+    'No Face': '\u26A0 DRIVER NOT VISIBLE \u2014 CHECK CAMERA \u26A0'
+  };
+  const LEVEL_COLOR = ['var(--accent)', 'var(--warn)', 'var(--danger)'];
 
-  document.getElementById('start-time').textContent = new Date().toLocaleTimeString();
+  let lastEventId = 0;
+  let soundOn = false, audioCtx = null, alarmTimer = null;
+  let failures = 0;
 
-  function addLog(text, type) {
+  /* ---------- alarm (Web Audio; needs one user click to unlock) ---------- */
+  function beep() {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'square'; osc.frequency.value = 880; gain.gain.value = 0.08;
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.25);
+  }
+  function setAlarm(active) {
+    if (active && soundOn) {
+      if (!alarmTimer) { beep(); alarmTimer = setInterval(beep, 600); }
+    } else if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
+  }
+  $('sound-btn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    if (soundOn) {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx.resume(); beep();
+    } else setAlarm(false);
+    $('sound-btn').textContent = soundOn ? '\uD83D\uDD0A Sound on' : '\uD83D\uDD07 Sound off';
+    $('sound-btn').classList.toggle('sound-on', soundOn);
+  });
+
+  /* ---------- event log ---------- */
+  const alertsList = $('alerts-list');
+  const DOT = { danger: 'red', warn: 'amber', info: 'green' };
+  function addLog(text, level, tSeconds) {
     const item = document.createElement('div');
     item.className = 'alert-item';
-    item.innerHTML = `
-      <div class="alert-dot ${type === 'danger' ? 'red' : 'green'}"></div>
-      <div>
-        <div class="alert-text">${text}</div>
-        <div class="alert-time">${new Date().toLocaleTimeString()}</div>
-      </div>`;
+    const dot = document.createElement('div');
+    dot.className = 'alert-dot ' + (DOT[level] || 'green');
+    const box = document.createElement('div');
+    const msg = document.createElement('div'); msg.className = 'alert-text'; msg.textContent = text;
+    const time = document.createElement('div'); time.className = 'alert-time';
+    time.textContent = (tSeconds ? new Date(tSeconds * 1000) : new Date()).toLocaleTimeString();
+    box.append(msg, time); item.append(dot, box);
     alertsList.prepend(item);
-    while (alertsList.children.length > 20) alertsList.lastChild.remove();
+    while (alertsList.children.length > 30) alertsList.lastChild.remove();
+  }
+  $('clear-btn').addEventListener('click', () => { alertsList.innerHTML = ''; });
+
+  /* ---------- rendering ---------- */
+  function notice(text, isError) {
+    const n = $('notice');
+    if (!text) { n.style.display = 'none'; return; }
+    n.textContent = text; n.className = isError ? 'error' : ''; n.style.display = 'block';
   }
 
-  function updateStats() {
-    fetch('/stats')
-      .then(r => r.json())
-      .then(d => {
-        document.getElementById('session-timer').textContent = d.session_time;
+  function render(d) {
+    $('session-timer').textContent = d.session_time || '00:00';
+    $('fps-val').textContent = d.fps !== undefined ? d.fps : '--';
 
-        document.getElementById('ear-val').textContent = d.ear;
-        document.getElementById('stat-ear').textContent = d.ear;
-        const earPct = Math.min((d.ear / 0.5) * 100, 100);
-        const earBar = document.getElementById('ear-bar');
-        earBar.style.width = earPct + '%';
-        earBar.style.background = d.ear < 0.25 ? 'var(--danger)' : d.ear < 0.30 ? 'var(--warn)' : 'var(--accent)';
+    // status chip
+    const chip = $('status-chip');
+    let label = d.status.toUpperCase();
+    if (d.calibrating && d.status !== 'No Face') label = 'CALIBRATING ' + Math.round(d.calibration_progress * 100) + '%';
+    chip.textContent = '\u25CF ' + label;
+    chip.className = 'status-chip ' + (STATUS_CLASS[d.status] || 'noface');
 
-        document.getElementById('stat-blinks').textContent = d.blinks;
-        document.getElementById('stat-alerts').textContent = d.alerts;
+    // risk
+    const color = LEVEL_COLOR[d.risk_level] || LEVEL_COLOR[0];
+    $('risk-fill').style.width = d.risk_score + '%';
+    $('risk-fill').style.background = color;
+    const calibratingNow = d.calibrating && d.risk_level === 0;
+    $('risk-label').textContent = calibratingNow ? 'CALIBRATING' : (d.risk_label + ' \u00B7 ' + d.risk_score + '%');
+    $('risk-label').style.color = calibratingNow ? 'var(--accent2)' : color;
+    $('risk-reasons').textContent = calibratingNow
+      ? 'Look straight ahead with your eyes open...'
+      : (d.reasons && d.reasons.length ? d.reasons.join(' \u00B7 ') : 'No risk signals');
 
-        const chip = document.getElementById('status-chip');
-        chip.textContent = '● ' + d.status.toUpperCase();
-        chip.className = 'status-chip ' + (d.status === 'DROWSY' ? 'drowsy' : d.status === 'No Face' ? 'noface' : 'awake');
+    // EAR gauge (threshold line follows the calibrated threshold)
+    const thr = d.ear_threshold || 0.25;
+    $('ear-val').textContent = d.ear.toFixed(3);
+    $('stat-ear').textContent = d.ear.toFixed(3);
+    const bar = $('ear-bar');
+    bar.style.width = Math.min((d.ear / 0.5) * 100, 100) + '%';
+    bar.style.background = d.ear < thr ? 'var(--danger)' : d.ear < thr * 1.2 ? 'var(--warn)' : 'var(--accent)';
+    $('ear-thr-line').style.left = Math.min((thr / 0.5) * 100, 100) + '%';
+    $('thr-label').textContent = thr.toFixed(2) + ' threshold';
+    $('info-thr').textContent = thr.toFixed(3);
+    $('info-cal').textContent = d.calibrating ? '(calibrating...)' : (d.calibrated ? '(personalised)' : '(default)');
+    $('info-backend').textContent = d.backend === 'haar' ? 'Haar fallback' : (d.backend ? 'MediaPipe Face Mesh' : '--');
 
-        const banner = document.getElementById('alert-banner');
-        if (d.status === 'DROWSY') {
-          banner.style.display = 'block';
-        } else {
-          banner.style.display = 'none';
-        }
+    // numbers
+    $('stat-blinks').textContent = d.blinks;
+    $('stat-blink-rate').textContent = d.blink_rate !== undefined ? d.blink_rate : 0;
+    $('stat-alerts').textContent = d.alerts;
+    $('stat-yawns').textContent = d.yawns;
+    $('stat-mar').textContent = (d.mar || 0).toFixed(2);
+    $('stat-perclos').textContent = Math.round((d.perclos || 0) * 100) + '%';
+    $('perclos-sub').textContent = d.perclos_ready ? 'last 60 s' : 'warming up...';
+    $('stat-pitch').textContent = Math.round(d.pitch || 0) + '\u00B0';
+    $('stat-yaw').textContent = Math.round(d.yaw || 0) + '\u00B0';
 
-        if (d.status !== lastStatus) {
-          if (d.status === 'DROWSY') {
-            addLog('⚠ Drowsiness detected — eyes closing', 'danger');
-          } else if (lastStatus === 'DROWSY' && d.status === 'Awake') {
-            addLog('✓ Driver alert again', 'ok');
-          }
-          lastStatus = d.status;
-        }
+    // banner + alarm
+    const critical = d.risk_level === 2;
+    const banner = $('alert-banner');
+    if (critical) { banner.textContent = BANNER_TEXT[d.status] || '\u26A0 ALERT \u26A0'; banner.style.display = 'block'; }
+    else banner.style.display = 'none';
+    setAlarm(critical);
 
-        if (d.alerts > lastAlertCount) {
-          lastAlertCount = d.alerts;
-        }
-      });
+    // notices: camera error beats quality notes
+    if (d.camera_error) notice(d.camera_error, true);
+    else if (d.notes && d.notes.length) notice(d.notes.join(' \u00B7 '), false);
+    else notice('', false);
+
+    // new server-side events
+    (d.events || []).forEach(e => addLog(e.msg, e.level, e.t));
+    if (d.last_event_id !== undefined) lastEventId = d.last_event_id;
   }
 
-  setInterval(updateStats, 400);
-
-  function resetSession() {
-    fetch('/reset', { method: 'POST' })
-      .then(() => {
-        lastAlertCount = 0;
-        lastStatus = 'Awake';
-        addLog('Session reset', 'ok');
-      });
+  /* ---------- polling (chained timeouts: requests never overlap) ---------- */
+  async function poll() {
+    try {
+      const r = await fetch('/stats?since=' + lastEventId, { cache: 'no-store' });
+      render(await r.json());
+      failures = 0;
+      $('conn-badge').textContent = 'LIVE MONITORING';
+      $('conn-badge').classList.remove('offline');
+    } catch (e) {
+      if (++failures >= 3) {
+        $('conn-badge').textContent = 'DISCONNECTED';
+        $('conn-badge').classList.add('offline');
+        setAlarm(false);
+      }
+    }
+    setTimeout(poll, 300);
   }
+  poll();
 
-  function clearLog() {
-    alertsList.innerHTML = '';
-  }
+  /* ---------- buttons ---------- */
+  $('reset-btn').addEventListener('click', () => fetch('/reset', { method: 'POST' }));
+  $('calibrate-btn').addEventListener('click', () => fetch('/calibrate', { method: 'POST' }));
 
-  function switchTab(tab, btn) {
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('tab-' + tab).classList.add('active');
-  }
+    $('tab-' + btn.dataset.tab).classList.add('active');
+  }));
 
-  const dropZone = document.getElementById('drop-zone');
+  /* ---------- image upload ---------- */
+  const dropZone = $('drop-zone');
+  dropZone.addEventListener('click', () => $('file-input').click());
   dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
   dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
   dropZone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropZone.classList.remove('drag-over');
-    const file = e.dataTransfer.files[0];
-    if (file) processFile(file);
+    e.preventDefault(); dropZone.classList.remove('drag-over');
+    if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
   });
+  $('file-input').addEventListener('change', e => { if (e.target.files[0]) processFile(e.target.files[0]); });
 
-  function handleUpload(input) {
-    if (input.files[0]) processFile(input.files[0]);
-  }
-
-  function processFile(file) {
-    const formData = new FormData();
-    formData.append('image', file);
-    fetch('/upload', { method: 'POST', body: formData })
-      .then(r => r.json())
-      .then(d => {
-        const result = document.getElementById('upload-result');
-        result.style.display = 'block';
-        document.getElementById('upload-img').src = d.image;
-        const badge = document.getElementById('upload-status');
-        const isOk = d.status === 'Awake';
-        badge.textContent = `Status: ${d.status}  |  EAR: ${d.ear}`;
-        badge.style.background = isOk ? 'rgba(0,229,160,0.1)' : 'rgba(255,58,58,0.1)';
-        badge.style.border = `1px solid ${isOk ? 'var(--accent)' : 'var(--danger)'}`;
-        badge.style.color = isOk ? 'var(--accent)' : 'var(--danger)';
-        badge.style.borderRadius = '8px';
-        badge.style.fontFamily = "'JetBrains Mono', monospace";
-        badge.style.fontSize = '0.72rem';
-        badge.style.padding = '8px 14px';
-        badge.style.marginTop = '10px';
-      });
+  async function processFile(file) {
+    const fd = new FormData(); fd.append('image', file);
+    const badge = $('upload-status');
+    $('upload-result').style.display = 'block';
+    badge.textContent = 'Analysing...'; badge.style.cssText = '';
+    try {
+      const r = await fetch('/upload', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Upload failed');
+      $('upload-img').src = d.image;
+      const ok = d.status === 'Eyes Open', none = d.status === 'No Face';
+      const c = ok ? 'var(--accent)' : none ? 'var(--muted)' : 'var(--danger)';
+      badge.textContent = d.status + '  |  EAR ' + d.ear + '  |  MAR ' + d.mar +
+                          '  |  pitch ' + d.pitch + '\u00B0 yaw ' + d.yaw + '\u00B0';
+      badge.style.cssText = 'color:' + c + ';border:1px solid ' + c + ';background:transparent;';
+      $('upload-notes').textContent = (d.notes || []).join(' \u00B7 ');
+    } catch (err) {
+      badge.textContent = err.message;
+      badge.style.cssText = 'color:var(--danger);border:1px solid var(--danger);';
+    }
   }
 </script>
 </body>
